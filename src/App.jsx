@@ -2,7 +2,22 @@ import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const DEFAULT_VIEW_DATE = new Date(2025, 8, 1);
+const MONTH_OPTIONS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const TODAY = startOfDay(new Date());
+const DEFAULT_VIEW_DATE = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
 
 const VIEW_CONFIG = {
   month: {
@@ -108,16 +123,17 @@ function buildCalendarDays(year, monthIndex) {
 
 function App() {
   const [viewDate, setViewDate] = useState(DEFAULT_VIEW_DATE);
-  const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(DEFAULT_VIEW_DATE));
+  const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(TODAY));
   const [rangeStart, setRangeStart] = useState(null);
   const [rangeEnd, setRangeEnd] = useState(null);
   const [hoverDateKey, setHoverDateKey] = useState("");
-  const [activeView, setActiveView] = useState("month");
+  const [activeView, setActiveView] = useState("day");
 
   // Temporary in-memory entries only (not persisted).
   const [entries, setEntries] = useState([]);
   const [entryDraft, setEntryDraft] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [currentTime, setCurrentTime] = useState(() => new Date());
 
   const [flipDirection, setFlipDirection] = useState("next");
   const [flipTick, setFlipTick] = useState(0);
@@ -125,6 +141,19 @@ function App() {
   const year = viewDate.getFullYear();
   const monthIndex = viewDate.getMonth();
   const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long" }).format(viewDate);
+  const hourText = String(currentTime.getHours()).padStart(2, "0");
+  const minuteText = String(currentTime.getMinutes()).padStart(2, "0");
+  const secondText = String(currentTime.getSeconds()).padStart(2, "0");
+  const yearOptions = useMemo(() => {
+    const anchor = TODAY.getFullYear();
+    const years = [];
+    for (let y = anchor - 25; y <= anchor + 25; y += 1) {
+      years.push(y);
+    }
+    if (!years.includes(year)) years.push(year);
+    years.sort((a, b) => a - b);
+    return years;
+  }, [year]);
 
   const selectedDate = useMemo(() => parseDateKey(selectedDateKey), [selectedDateKey]);
   const calendarDays = useMemo(() => buildCalendarDays(year, monthIndex), [year, monthIndex]);
@@ -177,6 +206,32 @@ function App() {
     setEntryDraft(currentEntryKey ? entryLookup[currentEntryKey] ?? "" : "");
     setSaveMessage("");
   }, [currentEntryKey, entryLookup]);
+
+  useEffect(() => {
+    const timerId = window.setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => window.clearInterval(timerId);
+  }, []);
+
+  function jumpToMonthYear(nextYear, nextMonthIndex) {
+    const target = new Date(nextYear, nextMonthIndex, 1);
+    if (target.getTime() === viewDate.getTime()) return;
+
+    const direction = target.getTime() >= viewDate.getTime() ? "next" : "prev";
+    setFlipDirection(direction);
+    setFlipTick((current) => current + 1);
+    setViewDate(target);
+  }
+
+  function handleMonthPickerChange(event) {
+    jumpToMonthYear(year, Number(event.target.value));
+  }
+
+  function handleYearPickerChange(event) {
+    jumpToMonthYear(Number(event.target.value), monthIndex);
+  }
 
   function shiftMonthBy(step) {
     setFlipDirection(step >= 0 ? "next" : "prev");
@@ -301,7 +356,8 @@ function App() {
 
             <p className="range-status">{rangeSummary}</p>
 
-            <div className="note-title">              <strong>{noteHeading}</strong>
+            <div className="note-title">
+              <strong>{noteHeading}</strong>
             </div>
 
             <textarea
@@ -334,9 +390,54 @@ function App() {
                         <path d="M12 4 L20 19 H4 Z" />
                       </svg>
                     </div>
-                    <h1>
-                      {monthLabel} <span>{year}</span>
-                    </h1>
+                    <div className="calendar-title-live">
+                      <label className="title-picker-wrap month" aria-label="Select month">
+                        <span className="title-display-month">{monthLabel}</span>
+                        <select
+                          className="title-native-picker"
+                          value={monthIndex}
+                          onChange={handleMonthPickerChange}
+                          aria-label="Select month"
+                        >
+                          {MONTH_OPTIONS.map((monthName, index) => (
+                            <option key={monthName} value={index}>
+                              {monthName}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="title-picker-wrap year" aria-label="Select year">
+                        <span className="title-display-year">{year}</span>
+                        <select
+                          className="title-native-picker"
+                          value={year}
+                          onChange={handleYearPickerChange}
+                          aria-label="Select year"
+                        >
+                          {yearOptions.map((optionYear) => (
+                            <option key={optionYear} value={optionYear}>
+                              {optionYear}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    {/* <div
+                      className="header-clock"
+                      role="status"
+                      aria-live="polite"
+                      aria-label={`Current time ${hourText}:${minuteText}:${secondText}`}
+                    >
+                      <div className="flip-panel">
+                        <span className="flip-digits">{hourText}</span>
+                      </div>
+                      <div className="flip-panel">
+                        <span className="flip-digits">{minuteText}</span>
+                      </div>
+                      <div className="flip-panel">
+                        <span className="flip-digits">{secondText}</span>
+                      </div>
+                    </div> */}
                   </div>
 
                   <div className="month-nav" aria-label="Month controls">
