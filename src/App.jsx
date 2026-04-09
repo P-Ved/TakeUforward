@@ -301,9 +301,7 @@ function App() {
 
             <p className="range-status">{rangeSummary}</p>
 
-            <div className="note-title">
-              <span className="note-icon" aria-hidden="true" />
-              <strong>{noteHeading}</strong>
+            <div className="note-title">              <strong>{noteHeading}</strong>
             </div>
 
             <textarea
@@ -429,3 +427,4 @@ function App() {
 }
 
 export default App;
+

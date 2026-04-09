@@ -156,13 +156,6 @@ textarea {
   margin-bottom: 9px;
 }
 
-.note-icon {
-  width: 12px;
-  height: 15px;
-  border: 2px solid rgba(255, 255, 255, 0.88);
-  border-radius: 2px;
-}
-
 .note-title strong {
   font-size: clamp(20px, 1.5vw, 27px);
   line-height: 1.06;
@@ -623,6 +616,9 @@ textarea {
     gap: 5px;
   }
 }
+
+
+
 
 
 
