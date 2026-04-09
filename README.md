@@ -1,26 +1,46 @@
-﻿# Interactive Wall Calendar (React)
+# Interactive Wall Calendar
 
-A frontend-only interactive wall calendar inspired by the challenge brief, built with React + Vite.
+A frontend-only interactive calendar component inspired by a physical wall calendar, built for the Frontend Engineering Challenge.
 
-## Features
+## Overview
 
-- Wall calendar inspired UI with a hero image and month grid.
-- Start/end date range selection with clear visual states:
-  - start day
-  - end day
-  - in-between days
-- Integrated notes:
-  - monthly notes
-  - selected-range notes
-- Notes are persisted in `localStorage`.
-- Fully responsive:
-  - desktop: split hero/calendar panels
-  - mobile: stacked layout
-- Extra polish:
-  - themed month colors
-  - animated month transitions
-  - holiday markers
-  - month quick-switch strip
+This project recreates a wall calendar experience with:
+- a hero image section (top 40%)
+- a calendar + notes workspace (bottom 60%)
+- range selection and integrated notes
+- responsive behavior for desktop and mobile
+
+## Implemented Features
+
+- Wall calendar aesthetic with a prominent hero image and clean calendar grid.
+- Day range selector:
+  - first click sets `Start`
+  - second click sets `End`
+  - days in between are highlighted
+  - hover preview while choosing end date
+- Integrated notes section with 3 modes:
+  - `Month` notes
+  - `Range` notes
+  - `Day` notes
+- `Now` button (next to `Reset Range`) to jump to the current date/month.
+- `Reset Range` button to clear current range selection instantly.
+- Wall-calendar style month transition animation (flip effect on month change).
+- Fully responsive layout:
+  - desktop: split panels in one frame
+  - mobile/tablet: stacked layout with touch-friendly controls
+
+## Notes Storage Behavior
+
+- Entries are saved **temporarily** in an in-memory array.
+- Data is available while the app is running in the current session.
+- Refreshing or reopening the page clears saved entries.
+- No backend, database, or API is used.
+
+## Tech Stack
+
+- React 18
+- Vite 5
+- Plain CSS (custom responsive styles and animations)
 
 ## Run Locally
 
@@ -30,34 +50,34 @@ A frontend-only interactive wall calendar inspired by the challenge brief, built
 npm install
 ```
 
-2. Add your uploaded images in this exact sequence and file names:
-
-- `public/images/months/01-gulmarg.jpg` -> January (Gulmarg)
-- `public/images/months/02-jaisalmer.jpg` -> February (Jaisalmer)
-- `public/images/months/03-munnar.jpg` -> March (Munnar)
-- `public/images/months/04-chandrashila.jpg` -> April (Chandrashila)
-- `public/images/months/05-ladakh.jpg` -> May (Ladakh)
-- `public/images/months/06-valley-of-flowers.jpg` -> June (Valley of Flowers)
-- `public/images/months/07-coorg.jpg` -> July (Coorg)
-- `public/images/months/08-udaipur.jpg` -> August (Udaipur)
-- `public/images/months/09-spiti-valley.jpg` -> September (Spiti Valley)
-- `public/images/months/10-sikkim.jpg` -> October (Sikkim)
-- `public/images/months/11-goa.jpg` -> November (Goa)
-- `public/images/months/12-auli.jpg` -> December (Auli)
-
-3. Start development server:
+2. Start development server:
 
 ```bash
 npm run dev
 ```
 
-4. Build production bundle:
+3. Build production bundle:
 
 ```bash
 npm run build
 ```
 
-## Notes
+4. Preview production build locally:
 
-- This implementation is intentionally frontend-only as requested.
-- If an image is missing, a themed fallback panel is shown.
+```bash
+npm run preview
+```
+
+## Project Structure
+
+- `src/App.jsx` -> component logic, state, range selection, temporary entry handling
+- `src/App.css` -> styling, responsive rules, animations
+- `public/images/hero-climb.jpg` -> hero image used in the wall-calendar header
+
+## Submission Notes
+
+This project is intentionally frontend-only, aligned with the challenge scope.  
+For submission, include:
+- repository link
+- short video demo (range selection, notes, desktop/mobile responsiveness)
+- optional live deployment link
